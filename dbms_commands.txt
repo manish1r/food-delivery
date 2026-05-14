@@ -1,0 +1,93 @@
+-- users
+CREATE TABLE users (id bigint unsigned AUTO_INCREMENT PRIMARY KEY,name VARCHAR(100) NOT NULL,email VARCHAR(150) UNIQUE NOT NULL,password_hash VARCHAR(255) NOT NULL,is_admin BOOLEAN DEFAULT FALSE,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+
+-- restaurants
+CREATE TABLE restaurants (id bigint unsigned AUTO_INCREMENT PRIMARY KEY,name VARCHAR(200) NOT NULL,cuisine VARCHAR(100),description TEXT,image_url VARCHAR(255),average_rating NUMERIC(2,1) DEFAULT 0,created_by INT REFERENCES users(id),created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+insert into restaurants(id,name,cuisine,average_rating) values(1,"Pizza Palace","Italian",4.5);
+-- menu items
+CREATE TABLE menu_items (id bigint unsigned AUTO_INCREMENT PRIMARY KEY,restaurant_id bigint unsigned REFERENCES restaurants(id) ON DELETE CASCADE,name VARCHAR(200) NOT NULL,image_url VARCHAR(255),description TEXT,price NUMERIC(10,2) NOT NULL,image_url VARCHAR(255),created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+
+-- reviews
+CREATE TABLE reviews (id bigint unsigned AUTO_INCREMENT PRIMARY KEY,restaurant_id bigint unsigned NOT NULL,user_name VARCHAR(100) NOT NULL,rating DECIMAL(2,1) NOT NULL CHECK (rating BETWEEN 1 AND 5),comment TEXT,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE);
+
+
+-- orders
+CREATE TABLE orders (id  bigint unsigned AUTO_INCREMENT PRIMARY KEY,user_id  bigint unsigned,restaurant_id  bigint unsigned,total_amount DECIMAL(10,2) NOT NULL,status VARCHAR(50) DEFAULT 'pending',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY (user_id) REFERENCES users(id),FOREIGN KEY (restaurant_id) REFERENCES restaurants(id));
+
+-- order_items
+CREATE TABLE order_items (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,order_id BIGINT UNSIGNED,menu_item_id BIGINT UNSIGNED,quantity INT NOT NULL,price_at_order DECIMAL(10,2) NOT NULL,FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,FOREIGN KEY (menu_item_id) REFERENCES menu_items(id));
+
+--menu
+CREATE TABLE menu (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,restaurant_id BIGINT UNSIGNED NOT NULL,item_name VARCHAR(100) NOT NULL,price DECIMAL(10,2) NOT NULL,description TEXT,FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE);
+
+
+structure
+food-delivery/
+├─ server/
+│  ├─ package.json
+│  ├─ .env
+│  ├─ src/
+│  │  ├─ index.js                # entry
+│  │  ├─ config/db.js            # DB connection (pg/mysql)
+│  │  ├─ app.js                  # express app, middleware
+│  │  ├─ routes/
+│  │  │  ├─ auth.routes.js
+│  │  │  ├─ menu.routes.js
+│  │  │  ├─ orderRoutes.js
+│  │  │  ├─ restaurants.routes.js
+│  │  │  ├─ reviews.routes.js
+│  │  ├─ controllers/
+│  │  │  ├─ auth.controller.js
+│  │  │  ├─ restaurants.controller.js
+│  │  │  |─ menu.controller.js
+│  │  │  |─ orderController.js
+│  │  │  |─ review.controller.js
+│  │  ├─ middlewares/
+│  │  │  ├─ auth.middleware.js   # JWT verification
+│  │  │  ├─ upload.middleware.js # multer
+│  │  ├─ utils/
+│  │  │  ├─ token.utils.js
+│  ├─ uploads/                   # images (if storing locally)
+│
+├─ client/
+│  ├─ package.json
+│  ├─ public/
+│  ├─ src/
+│  │  ├─ index.js
+│  │  ├─ App.jsx
+│  │  ├─ api/
+│  │  │  ├─ api.js
+│  │  │  ├─ apiClient.js        # fetch wrapper
+│  │  ├─ contexts/
+│  │  │  ├─ CartContext.jsx
+│  │  ├─ pages/
+│  │  │  ├─ Home.js
+│  │  │  ├─ Login.js
+│  │  │  ├─ Orders.js
+│  │  │  ├─ RestaurantDetails.js
+│  │  │  ├─ Signup.js
+│  │  ├─ components/
+│  │  │  ├─ Cart.js
+│  │  │  ├─ Navbar.js
+│  │  │  ├─ RestaurantCard.js
+│  │  │  ├─ ReviewCard.js
+│  ├─ styles/style.css
+│
+├─ README.md
+
+UPDATE orders SET items = JSON_ARRAY(JSON_OBJECT('item_id', 1,'item_name', 'Veggie Pizza','quantity', 1,'price', 300.00,'image_url', 'https://tse2.mm.bing.net/th/id/OIP.b1046Cdp-GRRQh0y3pUkKwHaLG?rs=1&pid=ImgDetMain&o=7&rm=3'),JSON_OBJECT('item_id', 2,'item_name', 'Samosa','quantity', 1,'price', 10.00,'image_url', 'https://cdn.pixabay.com/photo/2024/02/04/20/02/ai-generated-8553026_1280.jpg')),total_amount = 310.00 WHERE id = 1;
+ALTER TABLE orders ADD COLUMN items JSON;
+
+INSERT INTO users (name, email, password_hash, is_admin) VALUES('Manish Rathod', 'manish@gmail.com', 'hashedpass123', TRUE),('Rahul Sharma', 'rahul@gmail.com', 'hashedpass456', FALSE),('Priya Singh', 'priya@gmail.com', 'hashedpass789', FALSE),('Amit Kumar', 'amit@gmail.com', 'hashedpass111', FALSE);
+
+INSERT INTO restaurants (name, cuisine, description, image_url, average_rating, created_by) VALUES('Pizza Palace', 'Italian', 'Best Italian pizzas and pasta', 'pizza.jpg', 4.5, 1),('Spicy Hub', 'Indian', 'Authentic spicy Indian food', 'spicyhub.jpg', 4.2, 1),('Burger Town', 'American', 'Delicious burgers and fries', 'burger.jpg', 4.0, 2),('Dragon Wok', 'Chinese', 'Chinese noodles and fried rice', 'dragon.jpg', 4.6, 1);
+
+INSERT INTO menu_items (restaurant_id, name, image_url, description, price) VALUES(1, 'Margherita Pizza', 'margherita.jpg', 'Classic cheese pizza', 299.00),(1, 'White Sauce Pasta', 'pasta.jpg', 'Creamy pasta with herbs', 249.00),(2, 'Paneer Biryani', 'biryani.jpg', 'Spicy paneer biryani', 199.00),(3, 'Chicken Burger', 'burgeritem.jpg', 'Juicy chicken burger', 179.00);
+
+INSERT INTO reviews (restaurant_id, user_name, rating, comment) VALUES(1, 'Rahul Sharma', 4.5, 'Amazing pizza and quick delivery'),(1, 'Priya Singh', 5.0, 'Loved the cheese burst pizza'),(2, 'Amit Kumar', 4.0, 'Good taste but little spicy'),(3, 'Manish Rathod', 4.2, 'Burger was tasty and fresh');
+
+INSERT INTO orders (user_id, restaurant_id, total_amount, status) VALUES(2, 1, 548.00, 'completed'),(3, 2, 199.00, 'pending'),(4, 3, 358.00, 'completed'),(2, 4, 420.00, 'processing');
+
+INSERT INTO order_items (order_id, menu_item_id, quantity, price_at_order)  VALUES(1, 1, 1, 299.00),(1, 2, 1, 249.00),(2, 3, 1, 199.00),(3, 4, 2, 179.00);
+
+INSERT INTO menu (restaurant_id, item_name, price, description) VALUES(1, 'Farmhouse Pizza', 349.00, 'Loaded veggie pizza'),(1, 'Garlic Bread', 129.00, 'Cheesy garlic bread'),(2, 'Butter Chicken', 299.00, 'Creamy butter chicken curry'),(4, 'Hakka Noodles', 189.00, 'Spicy hakka noodles');

@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/fsdpro/static/css/main.d5dd4df1.css",
+    "main.js": "/fsdpro/static/js/main.f63749ea.js",
+    "index.html": "/fsdpro/index.html",
+    "main.d5dd4df1.css.map": "/fsdpro/static/css/main.d5dd4df1.css.map",
+    "main.f63749ea.js.map": "/fsdpro/static/js/main.f63749ea.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.d5dd4df1.css",
+    "static/js/main.f63749ea.js"
+  ]
+}
